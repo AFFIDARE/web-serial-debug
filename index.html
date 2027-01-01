@@ -21,13 +21,6 @@
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="imgs/logo.svg" type="image/svg+xml">
-    <script>
-        hideTop = function () {
-            var header = document.querySelector('.bd-header');
-            header.remove();
-            document.documentElement.style.setProperty('--top-height', '0px');
-        }
-    </script>
 </head>
 
 <body>
@@ -35,13 +28,11 @@
         <div class="container-fluid d-flex align-items-center">
             <h1 class="d-flex align-items-center fs-4 text-white mb-0">
                 <img src="imgs/logo.svg" width="38" height="30" class="me-3" alt="Web Serial">
-                Web Serial Debug
+                <strong>AFFIDARE</strong><span class="border-start mx-3 align-self-stretch"></span>Web Serial Debug
             </h1>
             <span class="ms-auto">
                 <span class="link-light" data-i18n="sourceCode">Source code:</span>
-                <a href="https://github.com/itldg/web-serial-debug" target="_blank" class="link-light">Github</a>
-                <a href="https://gitee.com/itldg/web-serial-debug" target="_blank" class="link-light">Gitee</a>
-                <a href="javascript:hideTop()" class="link-light ml-2" data-i18n="hideHeader">Hide header</a>
+                <a href="https://github.com/AFFIDARE/web-serial-debug" target="_blank" class="link-light">GitHub</a>
                 <select id="lang-select" class="form-select form-select-sm d-inline-block w-auto ms-2" title="Language" data-i18n-title="language">
                     <option value="en">English</option>
                     <option value="zh">中文</option>

@@ -9,7 +9,6 @@
 		en: {
 			pageTitle: 'Web Serial Debug - Browser Serial Port Tool',
 			sourceCode: 'Source code:',
-			hideHeader: 'Hide header',
 			language: 'Language',
 			baudRate: 'Baud rate',
 			baudRatePlaceholder: 'Select baud rate',
@@ -161,7 +160,6 @@
 		zh: {
 			pageTitle: 'Web Serial Debug-浏览器串口调试工具',
 			sourceCode: '代码已开源:',
-			hideHeader: '隐藏头部',
 			language: '语言',
 			baudRate: '波特率',
 			baudRatePlaceholder: '选择波特率',
