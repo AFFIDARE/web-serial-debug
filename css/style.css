@@ -77,7 +77,7 @@ body {
 }
 /* 常见笔记本宽度下隐藏标题,避免工具栏折行 */
 @media (max-width: 1499.98px) {
-	#log-main h1 {
+	#log-main .h3 {
 		display: none;
 	}
 }
@@ -87,4 +87,61 @@ body {
 	width: 190px;
 	align-self: flex-start;
 	border-radius: 8px;
+}
+
+/* 使用说明: 日志为空时代替日志区显示 */
+#serial-logs:empty,
+#serial-logs:not(:empty) + #guide {
+	display: none;
+}
+#guide {
+	flex-basis: 0;
+	min-height: 0;
+	overflow-y: auto;
+	container-type: inline-size;
+}
+.guide-steps {
+	display: grid;
+	gap: 0.75rem 1.5rem;
+}
+/* 按说明区域的宽度排列: 窄一列,中两列且第三步占整行,宽三列 */
+@container (min-width: 460px) {
+	.guide-steps {
+		grid-template-columns: 1fr 1fr;
+	}
+	.guide-steps section:last-child {
+		grid-column: 1 / -1;
+	}
+}
+@container (min-width: 800px) {
+	.guide-steps {
+		grid-template-columns: repeat(3, 1fr);
+	}
+	.guide-steps section:last-child {
+		grid-column: auto;
+	}
+}
+.guide-steps h2 {
+	display: flex;
+	align-items: center;
+	font-size: 1rem;
+	font-weight: 700;
+}
+.guide-steps ul {
+	padding-left: 1.1rem;
+	margin-bottom: 0.5rem;
+}
+.guide-steps li {
+	margin-bottom: 0.25rem;
+}
+.guide-number {
+	flex: none;
+	width: 1.6rem;
+	height: 1.6rem;
+	line-height: 1.6rem;
+	margin-right: 0.5rem;
+	border-radius: 50%;
+	text-align: center;
+	color: #fff;
+	background: #198754;
 }

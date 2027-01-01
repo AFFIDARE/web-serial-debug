@@ -181,6 +181,38 @@
                 </div>
             </div>
             <div id="serial-logs" class="flex-grow-1 border border-2 rounded mb-2"></div>
+            <!--使用说明,日志为空时显示-->
+            <div id="guide" class="flex-grow-1 border border-2 rounded mb-2 p-3">
+                <h1 class="fs-4 mb-3" data-i18n="gTitle">How to use this page</h1>
+                <div class="guide-steps">
+                    <section>
+                        <h2><span class="guide-number">1</span><span data-i18n="g1">Test your adapter</span></h2>
+                        <ul>
+                            <li data-i18n="g1a">Leave the jumper across TXD and RXD, and plug the adapter into this computer.</li>
+                            <li data-i18n="g1b">Click Self-test, choose the port, and see the result in a few seconds.</li>
+                        </ul>
+                        <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#self-test"><i class="bi bi-check2-circle"></i> <span data-i18n="selfTest">Self-test</span></button>
+                    </section>
+                    <section>
+                        <h2><span class="guide-number">2</span><span data-i18n="g2">Connect your board</span></h2>
+                        <ul>
+                            <li data-i18n="g2a">Unplug the adapter and take the TXD-RXD jumper off.</li>
+                            <li data-i18n="g2b">Move the voltage jumper to match your board.</li>
+                            <li data-i18n="g2c">Connect GND to GND, TXD to RX and RXD to TX.</li>
+                        </ul>
+                        <a class="btn btn-sm btn-outline-success" href="manual.html#wiring" target="_blank"><i class="bi bi-book"></i> <span data-i18n="gWiring">Wiring guide</span></a>
+                    </section>
+                    <section>
+                        <h2><span class="guide-number">3</span><span data-i18n="g3">Read and send data</span></h2>
+                        <ul>
+                            <li data-i18n="g3a">Set the baud rate your board uses. 115200 is common.</li>
+                            <li data-i18n="g3b">Click Open port and pick the adapter. Data from your board appears here.</li>
+                            <li data-i18n="g3c">Type below and click Send. If commands get no reply, tick Append CRLF.</li>
+                        </ul>
+                    </section>
+                </div>
+                <p class="text-muted small mt-3 mb-0" data-i18n="gNote">These steps come back when you clear the log.</p>
+            </div>
             <div class="flex-shrink-0 mb-2">
                 <textarea class="form-control" rows="3" id="serial-send-content" style="resize: none;"
                     placeholder="Enter the content to send: text (e.g. Hello, world!) or HEX (e.g. 49544c4447). Ctrl+Enter to send" data-i18n-placeholder="sendPlaceholder"></textarea>
