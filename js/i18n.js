@@ -7,7 +7,7 @@
 	const DEFAULT_LANG = 'en'
 	const messages = {
 		en: {
-			pageTitle: 'Web Serial Debug - Browser Serial Port Tool',
+			pageTitle: 'AFFIDARE Web Serial Debug - Browser Serial Port Tool',
 			sourceCode: 'Source code:',
 			language: 'Language',
 			baudRate: 'Baud rate',
@@ -158,7 +158,7 @@
 			stUnsupportedHelp: 'This browser cannot open serial ports. Phones and tablets may not support the test, but you can read the manual here.',
 		},
 		zh: {
-			pageTitle: 'Web Serial Debug-浏览器串口调试工具',
+			pageTitle: 'AFFIDARE Web Serial Debug - 浏览器串口调试工具',
 			sourceCode: '代码已开源:',
 			language: '语言',
 			baudRate: '波特率',
