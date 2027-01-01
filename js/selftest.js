@@ -6,6 +6,7 @@
 	const WCH_VENDOR_ID = 0x1a86
 	const BAUD_RATES = [115200, 9600, 921600]
 	const SEEN_KEY = 'selfTestSeen'
+	const SUPPORT_EMAIL = 'affidaresupport@163.com'
 	const $ = (id) => document.getElementById(id)
 	const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -39,8 +40,27 @@
 		list.className = 'mb-0 ps-3'
 		lines.forEach((key) => setText(list.appendChild(document.createElement('li')), key))
 		result.append(heading, list)
+		if (name != 'pass' && name != 'unsupported') {
+			result.append(supportLine(title))
+		}
 		$('self-test-wiring').classList.toggle('d-none', name != 'pass')
 		result.scrollIntoView({ block: 'nearest' })
+	}
+
+	//客服邮箱,邮件中预填测试结果和浏览器信息,由用户确认后发送
+	function supportLine(title) {
+		const line = document.createElement('div')
+		line.className = 'mt-2'
+		const text = document.createElement('span')
+		setText(text, 'stSupport')
+		const link = document.createElement('a')
+		link.className = 'alert-link'
+		link.textContent = SUPPORT_EMAIL
+		const steps = [...progress.children].map((row) => row.textContent.trim() + (row.querySelector('.bi-check-circle-fill') ? ' OK' : ' failed'))
+		const body = ['', '', '---', t(title), ...steps, navigator.userAgent].join('\r\n')
+		link.href = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('AFFIDARE adapter self-test: ' + t(title))}&body=${encodeURIComponent(body)}`
+		line.append(text, ' ', link)
+		return line
 	}
 
 	function addStep(baudRate) {
