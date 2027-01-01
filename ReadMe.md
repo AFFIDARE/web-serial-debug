@@ -16,6 +16,7 @@ Use Chrome or Edge on a computer. Other browsers have not been tested.
 
 - Interface in English and Chinese. English is the default, and your choice is saved
 - Adapter self-test: with the jumper across TXD and RXD, checks the adapter at 115200, 9600 and 921600 baud
+- No driver to install for the AFFIDARE adapter on Windows 10, Windows 11 or macOS
 - Reconnects automatically when the device is unplugged and plugged back in
 - All serial settings can be changed and are saved automatically
 - Log as HEX, text or ANSI color, with auto scroll, copy and export

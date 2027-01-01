@@ -29,6 +29,7 @@
 
 -   无需外网 CDN,所有依赖均在 lib 目录,无访问统计
 -   Ctrl+Enter 快速发送
+-   AFFIDARE 适配器在 Windows 10、Windows 11 和 macOS 上免驱动
 -   适配器自检: TXD、RXD 插着跳线帽时,一键判断适配器是否正常,可用 `#test` 链接直接打开
 -   AFFIDARE USB-C 转 TTL 适配器中英文说明书: `manual.html`
 
