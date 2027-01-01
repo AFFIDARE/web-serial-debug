@@ -1,3 +1,4 @@
+/* Modified by AFFIDARE, based on web-serial-debug by itldg (Apache License 2.0) */
 :root {
 	--top-height: 63px;
 }
@@ -79,4 +80,11 @@ body {
 	#log-main h1 {
 		display: none;
 	}
+}
+
+/* 适配器自检 */
+.self-test-img {
+	width: 190px;
+	align-self: flex-start;
+	border-radius: 8px;
 }

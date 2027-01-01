@@ -27,6 +27,8 @@
 
 -   无需外网 CDN,所有依赖均在 lib 目录,无访问统计
 -   Ctrl+Enter 快速发送
+-   适配器自检: TXD、RXD 插着跳线帽时,一键判断适配器是否正常,可用 `#test` 链接直接打开
+-   AFFIDARE USB-C 转 TTL 适配器中英文说明书: `manual.html`
 
 ## 使用方法
 
@@ -88,6 +90,10 @@ setInterval(function(){
 | uart_send_hex | String        | 发送十六进制字符串 |
 | log           | String        | 打印日志           |
 
+
+## 修改说明
+
+本仓库由 AFFIDARE 基于 [itldg/web-serial-debug](https://github.com/itldg/web-serial-debug) 修改,沿用 Apache License 2.0。主要修改: 中英文界面、适配器自检、说明书、依赖本地化、移除访问统计和体验优化。
 
 ## 开源
 

@@ -1,0 +1,44 @@
+header {
+	background: #0b7a4b;
+	position: sticky;
+	top: 0;
+	z-index: 10;
+}
+main {
+	max-width: 860px;
+}
+h2 {
+	margin-top: 2.5rem;
+	scroll-margin-top: 4rem;
+}
+h3 {
+	font-size: 1.2rem;
+}
+/* 只显示当前语言,默认英文 */
+html:lang(en) .lang-zh,
+html:lang(zh) .lang-en {
+	display: none;
+}
+.art-parts,
+.art-voltage,
+.art-wiring {
+	width: 100%;
+	max-width: 620px;
+}
+.art-wiring {
+	max-width: 480px;
+}
+.alert ul {
+	margin: 0.25rem 0 0;
+	padding-left: 1.2rem;
+}
+tbody th {
+	width: 28%;
+}
+@media print {
+	header,
+	nav,
+	.btn {
+		display: none !important;
+	}
+}

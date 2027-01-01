@@ -1,4 +1,5 @@
 //多语言支持,默认英文
+//本文件为 AFFIDARE 在 web-serial-debug 基础上新增
 //静态文本: 元素添加 data-i18n / data-i18n-title / data-i18n-placeholder 属性
 //动态文本: 使用 i18n.t(key), 切换语言时会在 document 上触发 langchange 事件
 ;(function () {
@@ -108,6 +109,40 @@
 			codeLength: 'Message length: ',
 			codeReply: 'Echo the data back',
 			codeTimer: 'Send periodically',
+			manualTitle: 'AFFIDARE USB-C to TTL Serial Adapter - User Manual',
+			selfTest: 'Self-test',
+			manual: 'Manual',
+			stTitle: 'Test your adapter',
+			stIntro: 'A new adapter comes ready for this test. It takes a few seconds and nothing needs to be installed in the browser.',
+			stStep1: 'Leave the jumper across TXD and RXD, and one jumper on the voltage pins. Connect nothing else to the pins.',
+			stStep2: 'Plug the adapter into this computer. The red PWR light comes on.',
+			stStep3: 'Click the button, pick the adapter in the list and click Connect.',
+			stStart: 'Choose port and test',
+			stAgain: 'Test again',
+			stOther: 'Show all ports',
+			stTerminal: 'Go to terminal',
+			stWiring: 'How to connect your board',
+			stPrivacy: 'Your serial data stays in this browser.',
+			stPass: 'Pass: your adapter works',
+			stPassNext: 'Unplug it and take the TXD-RXD jumper off before you connect your board.',
+			stPassScope: 'This checks the USB link, the chip and the TXD and RXD pins. It does not measure the voltage setting.',
+			stNone: 'Nothing came back',
+			stNoneJumper: 'Check that one jumper is across TXD and RXD on the six-pin header.',
+			stNoneVoltage: 'Check that one jumper is on the voltage pins. Without it the serial pins are off.',
+			stNonePort: 'If you have several serial devices, click Show all ports and try another one.',
+			stMismatch: 'Some of the text was wrong',
+			stMismatchHelp: 'Disconnect everything else from the pins, unplug the adapter, plug it back in and test again.',
+			stBusy: 'The port could not be opened',
+			stBusyHelp: 'Close other programs and browser tabs that use this port.',
+			stReplug: 'Then unplug the adapter, plug it back in and test again.',
+			stUnplugged: 'The adapter was disconnected',
+			stUnpluggedHelp: 'Plug it back in, wait a moment and test again.',
+			stNoPort: 'No port was chosen',
+			stNoPortCable: 'Adapter not in the list? Use the supplied cable, because charge-only cables carry no data, or try another USB port.',
+			stNoPortAll: 'Still missing? Click Show all ports.',
+			stNoPortDriver: 'If the computer shows an unknown device, it may need the serial driver for the CH343 chip.',
+			stUnsupported: 'Use Chrome or Edge on a computer',
+			stUnsupportedHelp: 'This browser cannot open serial ports. Phones and tablets may not support the test, but you can read the manual here.',
 		},
 		zh: {
 			pageTitle: 'Web Serial Debug-浏览器串口调试工具',
@@ -212,6 +247,40 @@
 			codeLength: '消息长度:',
 			codeReply: '原文答复',
 			codeTimer: '定时发送',
+			manualTitle: 'AFFIDARE USB-C 转 TTL 串口适配器 - 说明书',
+			selfTest: '适配器自检',
+			manual: '说明书',
+			stTitle: '测试你的适配器',
+			stIntro: '新适配器出厂时已经插好跳线帽,可以直接测试。只需几秒,浏览器无需安装任何东西。',
+			stStep1: '保持一个跳线帽插在 TXD 和 RXD 上,另一个插在电压排针上,不要接其他东西。',
+			stStep2: '把适配器插到这台电脑,红色 PWR 灯会亮。',
+			stStep3: '点击下面的按钮,在列表中选中适配器,再点连接。',
+			stStart: '选择串口并测试',
+			stAgain: '重新测试',
+			stOther: '显示所有串口',
+			stTerminal: '进入串口终端',
+			stWiring: '如何连接你的板子',
+			stPrivacy: '串口数据只保留在本浏览器中。',
+			stPass: '通过: 适配器工作正常',
+			stPassNext: '连接板子之前,先拔下适配器,并取下 TXD-RXD 跳线帽。',
+			stPassScope: '本测试检查 USB 连接、芯片以及 TXD、RXD 引脚,不测量电压档位。',
+			stNone: '没有收到返回数据',
+			stNoneJumper: '检查 6 针排针的 TXD 和 RXD 上是否插着跳线帽。',
+			stNoneVoltage: '检查电压排针上是否插着一个跳线帽,没插时串口引脚不工作。',
+			stNonePort: '如果有多个串口设备,点击"显示所有串口"换一个再试。',
+			stMismatch: '收到的内容有错误',
+			stMismatchHelp: '断开引脚上的其他连接,重新插拔适配器后再测一次。',
+			stBusy: '无法打开串口',
+			stBusyHelp: '关闭正在使用该串口的其他程序和浏览器标签页。',
+			stReplug: '然后重新插拔适配器,再测一次。',
+			stUnplugged: '适配器已断开',
+			stUnpluggedHelp: '重新插上,稍等片刻再测试。',
+			stNoPort: '没有选择串口',
+			stNoPortCable: '列表里没有适配器? 请使用附带的数据线(只能充电的线无法传输数据),或换一个 USB 口。',
+			stNoPortAll: '还是没有? 点击"显示所有串口"。',
+			stNoPortDriver: '如果电脑显示未知设备,可能需要安装 CH343 芯片的串口驱动。',
+			stUnsupported: '请在电脑上使用 Chrome 或 Edge',
+			stUnsupportedHelp: '当前浏览器无法打开串口。手机和平板可能不支持测试,但可以在这里查看说明书。',
 		},
 	}
 
@@ -227,7 +296,7 @@
 	//刷新页面上所有静态文本
 	function apply() {
 		document.documentElement.lang = lang === 'zh' ? 'zh-CN' : lang
-		document.title = t('pageTitle')
+		document.title = t(document.documentElement.dataset.title ?? 'pageTitle')
 		document.querySelectorAll('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)))
 		document.querySelectorAll('[data-i18n-title]').forEach((el) => (el.title = t(el.dataset.i18nTitle)))
 		document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)))

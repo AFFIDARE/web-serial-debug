@@ -1,3 +1,4 @@
+//Modified by AFFIDARE, based on web-serial-debug by itldg (Apache License 2.0)
 ;(function () {
 	const { t, setText } = i18n
 	const serialSupported = 'serial' in navigator
@@ -16,6 +17,10 @@
 		}
 	})
 	let reader
+	//适配器自检正在占用串口
+	let selfTesting = false
+	//读取任务,串口关闭后结束
+	let readTask = null
 	//串口目前是打开状态
 	let serialOpen = false
 	//串口目前是手动关闭状态
@@ -635,7 +640,7 @@ setInterval(function(){
 				serialOpen = true
 				serialClose = false
 				localStorage.setItem('serialOptions', JSON.stringify(SerialOptions))
-				readData()
+				readTask = readData()
 			})
 			.catch((e) => {
 				showMsg(t('openFailed') + e.toString())
@@ -661,6 +666,27 @@ setInterval(function(){
 		openSerial()
 	})
 
+	//提供给自检功能使用
+	window.serialApp = {
+		supported: serialSupported,
+		serial,
+		get port() {
+			return serialPort
+		},
+		//关闭终端正在使用的串口,并切换到指定串口
+		async acquire(port) {
+			selfTesting = true
+			serialClose = true
+			await closeSerial()
+			await readTask?.catch(() => {})
+			serialPort = port
+		},
+		release(connected) {
+			selfTesting = false
+			serialStatuChange(connected)
+		},
+	}
+
 	//设置读取元素
 	function get(id) {
 		return document.getElementById(id).value
@@ -678,7 +704,7 @@ setInterval(function(){
 	//串口事件监听
 	serial.addEventListener('connect', (e) => {
 		//已有打开的串口时,忽略其他设备的插入
-		if (serialOpen) {
+		if (serialOpen || selfTesting) {
 			return
 		}
 		serialStatuChange(true)
@@ -706,6 +732,9 @@ setInterval(function(){
 	}
 	//串口数据收发
 	async function send() {
+		if (selfTesting) {
+			return
+		}
 		let content = document.getElementById('serial-send-content').value
 		if (!content) {
 			addLogErr(t('emptyContent'))
@@ -740,6 +769,9 @@ setInterval(function(){
 
 	//写串口数据
 	async function writeData(data) {
+		if (selfTesting) {
+			return
+		}
 		if (!serialPort || !serialPort.writable) {
 			addLogErr(t('openPortFirst'))
 			return
