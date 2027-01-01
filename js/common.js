@@ -1,10 +1,15 @@
 ;(function () {
 	const { t, setText } = i18n
-	if (!('serial' in navigator)) {
-		alert(t('unsupported'))
+	const serialSupported = 'serial' in navigator
+	//不支持串口时使用空实现,保证页面其他功能可用
+	const serial = navigator.serial ?? Object.assign(new EventTarget(), { getPorts: async () => [] })
+	if (!serialSupported) {
+		setStatus('danger', 'unsupported')
+		document.getElementById('serial-select-port').disabled = true
+		document.getElementById('serial-open-or-close').disabled = true
 	}
 	let serialPort = null
-	navigator.serial.getPorts().then((ports) => {
+	serial.getPorts().then((ports) => {
 		if (ports.length > 0) {
 			serialPort = ports[0]
 			serialStatuChange(true)
@@ -239,14 +244,19 @@
 			hex: false,
 		}
 		currQuickSend.list.push(item)
-		quickSendContent.innerHTML += getQuickItemHtml(item)
+		quickSendContent.insertAdjacentHTML('beforeend', getQuickItemHtml(item))
+		quickSendContent.lastElementChild.querySelector('input').focus()
 		saveQuickList()
 	})
+	//转义引号等字符,防止内容被截断
+	function escapeAttr(text) {
+		return HTMLEncode(text).replaceAll('"', '&quot;')
+	}
 	function getQuickItemHtml(item) {
 		return `<div class="d-flex p-1 border-bottom quick-item">
 			<button type="button" title="${t('removeItem')}" data-i18n-title="removeItem" class="btn btn-sm btn-outline-secondary me-1 quick-remove"><i class="bi bi-x"></i></button>
-			<input class="form-control form-control-sm me-1" placeholder="${t('quickContentPlaceholder')}" data-i18n-placeholder="quickContentPlaceholder" value="${item.content}">
-			<button class="flex-shrink-0 me-1 align-self-center btn btn-secondary btn-sm  quick-send" title="${item.name}">${item.name}</button>
+			<input class="form-control form-control-sm me-1" placeholder="${t('quickContentPlaceholder')}" data-i18n-placeholder="quickContentPlaceholder" value="${escapeAttr(item.content)}">
+			<button class="flex-shrink-0 me-1 align-self-center btn btn-secondary btn-sm  quick-send" title="${escapeAttr(item.name)}">${escapeAttr(item.name)}</button>
 			<input class="form-check-input flex-shrink-0 align-self-center" type="checkbox" ${item.hex ? 'checked' : ''}>
 		</div>`
 	}
@@ -470,12 +480,11 @@ setInterval(function(){
 	})
 	document.getElementById('serial-log-type').addEventListener('change', (e) => {
 		changeOption('logType', e.target.value)
-		if (e.target.value.includes('ansi')) {
-			serialLogs.classList.add('ansi')
-		} else {
-			serialLogs.classList.remove('ansi')
-		}
+		updateLogStyle()
 	})
+	function updateLogStyle() {
+		serialLogs.classList.toggle('ansi', toolOptions.logType.includes('ansi'))
+	}
 	document.getElementById('serial-auto-scroll').addEventListener('click', function (e) {
 		let autoScroll = !toolOptions.autoScroll
 		setText(this, autoScroll ? 'autoScroll' : 'scrollPaused')
@@ -561,20 +570,39 @@ setInterval(function(){
 
 	const serialToggle = document.getElementById('serial-open-or-close')
 	const serialLogs = document.getElementById('serial-logs')
+	updateLogStyle()
 
-	//选择串口
-	document.getElementById('serial-select-port').addEventListener('click', async () => {
-		// 客户端授权
-		try {
-			await navigator.serial.requestPort().then(async (port) => {
-				closeSerial()
-				serialPort = port
-				serialStatuChange(true)
-			})
-		} catch (e) {
-			console.error(t('portPermissionError') + e.toString())
+	//Ctrl+Enter 发送
+	document.getElementById('serial-send-content').addEventListener('keydown', function (e) {
+		if (e.key == 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) {
+			e.preventDefault()
+			changeOption('sendContent', this.value)
+			send()
 		}
 	})
+
+	//选择串口
+	async function selectPort() {
+		// 客户端授权
+		try {
+			const port = await serial.requestPort()
+			//重新选择当前已打开的串口,无需处理
+			if (port === serialPort && serialOpen) {
+				return false
+			}
+			closeSerial()
+			serialPort = port
+			serialStatuChange(true)
+			return true
+		} catch (e) {
+			//用户取消选择时不提示
+			if (e.name != 'NotFoundError') {
+				showMsg(t('portPermissionError') + e.toString())
+			}
+			return false
+		}
+	}
+	document.getElementById('serial-select-port').addEventListener('click', selectPort)
 
 	//关闭串口
 	async function closeSerial() {
@@ -582,6 +610,8 @@ setInterval(function(){
 			serialOpen = false
 			reader?.cancel()
 			setText(serialToggle, 'openPort')
+			serialToggle.classList.replace('btn-danger', 'btn-primary')
+			serialStatuChange(true)
 		}
 	}
 
@@ -600,6 +630,8 @@ setInterval(function(){
 			.open(SerialOptions)
 			.then(() => {
 				setText(serialToggle, 'closePort')
+				serialToggle.classList.replace('btn-primary', 'btn-danger')
+				setStatus('success', 'portOpened', ' · ' + SerialOptions.baudRate)
 				serialOpen = true
 				serialClose = false
 				localStorage.setItem('serialOptions', JSON.stringify(SerialOptions))
@@ -613,7 +645,10 @@ setInterval(function(){
 	//打开或关闭串口
 	serialToggle.addEventListener('click', async () => {
 		if (!serialPort) {
-			showMsg(t('selectPortFirst'))
+			//未选择串口时,直接弹出选择并打开
+			if (await selectPort()) {
+				openSerial()
+			}
 			return
 		}
 
@@ -641,7 +676,11 @@ setInterval(function(){
 	}
 
 	//串口事件监听
-	navigator.serial.addEventListener('connect', (e) => {
+	serial.addEventListener('connect', (e) => {
+		//已有打开的串口时,忽略其他设备的插入
+		if (serialOpen) {
+			return
+		}
 		serialStatuChange(true)
 		serialPort = e.target
 		//未主动关闭连接的情况下,设备重插,自动重连
@@ -649,18 +688,21 @@ setInterval(function(){
 			openSerial()
 		}
 	})
-	navigator.serial.addEventListener('disconnect', (e) => {
-		serialStatuChange(false)
-		setTimeout(closeSerial, 500)
+	serial.addEventListener('disconnect', (e) => {
+		//拔掉的不是当前串口,不影响当前连接
+		if (serialPort && e.target !== serialPort) {
+			return
+		}
+		setTimeout(() => {
+			closeSerial()
+			serialStatuChange(false)
+		}, 500)
 	})
 	function serialStatuChange(statu) {
-		let tip
-		if (statu) {
-			tip = '<div class="alert alert-success" role="alert" data-i18n="connected">' + t('connected') + '</div>'
-		} else {
-			tip = '<div class="alert alert-danger" role="alert" data-i18n="disconnected">' + t('disconnected') + '</div>'
-		}
-		document.getElementById('serial-status').innerHTML = tip
+		setStatus(statu ? 'info' : 'danger', statu ? 'connected' : 'disconnected')
+	}
+	function setStatus(type, key, suffix = '') {
+		document.getElementById('serial-status').innerHTML = `<div class="alert alert-${type}" role="alert"><span data-i18n="${key}">${t(key)}</span>${suffix}</div>`
 	}
 	//串口数据收发
 	async function send() {
@@ -713,8 +755,10 @@ setInterval(function(){
 
 	//读串口数据
 	async function readData() {
-		while (serialOpen && serialPort.readable) {
-			reader = serialPort.readable.getReader()
+		//切换串口后 serialPort 会改变,需保证关闭的是原来的串口
+		const port = serialPort
+		while (serialOpen && port === serialPort && port.readable) {
+			reader = port.readable.getReader()
 			try {
 				while (true) {
 					const { value, done } = await reader.read()
@@ -728,7 +772,7 @@ setInterval(function(){
 				reader.releaseLock()
 			}
 		}
-		await serialPort.close()
+		await port.close()
 	}
 
 	//串口分包合并
@@ -836,7 +880,7 @@ setInterval(function(){
 		textarea.setSelectionRange(0, textarea.value.length)
 		document.execCommand('copy')
 		document.body.removeChild(textarea)
-		showMsg(t('copied'))
+		showToast(t('copied'))
 	}
 
 	//保存文本
@@ -872,6 +916,13 @@ setInterval(function(){
 		modalTip.show()
 	}
 
+	//轻提示,自动消失
+	const toast = new bootstrap.Toast('#toast')
+	function showToast(msg) {
+		document.querySelector('#toast .toast-body').textContent = msg
+		toast.show()
+	}
+
 	//当前时间 精确到毫秒
 	function formatDate(now) {
 		const hour = now.getHours() < 10 ? '0' + now.getHours() : now.getHours()
@@ -889,6 +940,11 @@ setInterval(function(){
 			e.currentTarget.querySelector('i').classList.toggle('bi-chevron-compact-left')
 		})
 	})
+
+	//窄屏默认折叠边栏,给日志留出空间
+	if (window.innerWidth < 1200) {
+		document.querySelector('#serial-tools .toggle-button').click()
+	}
 
 	//设置名称
 	const modalNewName = new bootstrap.Modal('#model-change-name')

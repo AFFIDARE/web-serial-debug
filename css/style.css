@@ -13,6 +13,7 @@ body {
 }
 
 #log-main {
+	min-width: 0;
 	display: flex;
 	flex-direction: column;
 	height: 100%;
@@ -68,4 +69,14 @@ body {
 .CodeMirror-readonly {
 	background-color: var(--bs-light-rgb);
 	cursor: not-allowed;
+}
+
+#log-main .btn-toolbar {
+	row-gap: 0.25rem;
+}
+/* 常见笔记本宽度下隐藏标题,避免工具栏折行 */
+@media (max-width: 1499.98px) {
+	#log-main h1 {
+		display: none;
+	}
 }
