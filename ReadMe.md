@@ -4,7 +4,9 @@
 
 仅测试了 Edge 和 Chrome 浏览器,其他浏览器未测试是否可用
 
-在线体验: [https://itldg.github.io/web-serial-debug/](https://itldg.github.io/web-serial-debug/)
+在线体验(中英文版): [https://affidare.github.io/web-serial-debug/](https://affidare.github.io/web-serial-debug/)
+
+原版体验: [https://itldg.github.io/web-serial-debug/](https://itldg.github.io/web-serial-debug/)
 
 国内体验: [https://www.itldg.com/web_serial_debug/](https://www.itldg.com/web_serial_debug/)
 
@@ -21,6 +23,7 @@
 -   快捷发送列表,自定义分组,快捷导入导出
 -   配置文件导入导出,方便迁移
 -   自定义脚本,支持发送和接收数据处理
+-   界面支持英文和中文,默认英文,可在右上角切换,选择自动保存
 
 ## 使用方法
 

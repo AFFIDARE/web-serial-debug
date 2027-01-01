@@ -1,6 +1,7 @@
 ;(function () {
+	const { t, setText } = i18n
 	if (!('serial' in navigator)) {
-		alert('当前浏览器不支持串口操作,请更换Edge或Chrome浏览器')
+		alert(t('unsupported'))
 	}
 	let serialPort = null
 	navigator.serial.getPorts().then((ports) => {
@@ -24,98 +25,99 @@
 	let textdecoder = new TextDecoder()
 	let currQuickSend = []
 	//快捷发送列表
-	let quickSendList = [
+	const getDefaultQuickSendList = () => [
 		{
-			name: 'ESP32 AT指令',
+			name: t('atGroup'),
 			list: [
 				{
-					name: '测试 AT 启动',
+					name: t('atTest'),
 					content: 'AT',
 					hex: false,
 				},
 				{
-					name: '重启模块',
+					name: t('atRestart'),
 					content: 'AT+RST',
 					hex: false,
 				},
 				{
-					name: '查看版本信息',
+					name: t('atVersion'),
 					content: 'AT+GMR',
 					hex: false,
 				},
 				{
-					name: '查询当前固件支持的所有命令及命令类型',
+					name: t('atCommands'),
 					content: 'AT+CMD?',
 					hex: false,
 				},
 				{
-					name: '进⼊ Deep-sleep 模式 1分钟',
+					name: t('atDeepSleep'),
 					content: 'AT+GSLP=60000',
 					hex: false,
 				},
 				{
-					name: '开启AT回显功能',
+					name: t('atEchoOn'),
 					content: 'ATE1',
 					hex: false,
 				},
 				{
-					name: '关闭AT回显功能',
+					name: t('atEchoOff'),
 					content: 'ATE0',
 					hex: false,
 				},
 				{
-					name: '恢复出厂设置',
+					name: t('atRestore'),
 					content: 'AT+RESTORE',
 					hex: false,
 				},
 				{
-					name: '查询 UART 当前临时配置',
+					name: t('atUartCur'),
 					content: 'AT+UART_CUR?',
 					hex: false,
 				},
 				{
-					name: '设置 UART 115200 保存flash',
+					name: t('atUartDef'),
 					content: 'AT+UART_DEF=115200,8,1,0,3',
 					hex: false,
 				},
 				{
-					name: '查询 sleep 模式',
+					name: t('atSleep'),
 					content: 'AT+SLEEP?',
 					hex: false,
 				},
 				{
-					name: '查询当前剩余堆空间和最小堆空间',
+					name: t('atRam'),
 					content: 'AT+SYSRAM?',
 					hex: false,
 				},
 				{
-					name: '查询系统提示信息',
+					name: t('atSysmsg'),
 					content: 'AT+SYSMSG?',
 					hex: false,
 				},
 				{
-					name: '查询 flash 用户分区',
+					name: t('atFlash'),
 					content: 'AT+SYSFLASH?',
 					hex: false,
 				},
 				{
-					name: '查询本地时间戳',
+					name: t('atTimestamp'),
 					content: 'AT+SYSTIMESTAMP?',
 					hex: false,
 				},
 				{
-					name: '查询 AT 错误代码提示',
+					name: t('atSyslog'),
 					content: 'AT+SYSLOG?',
 					hex: false,
 				},
 				{
-					name: '设置/查询系统参数存储模式',
+					name: t('atSyspara'),
 					content: 'AT+SYSPARA?',
 					hex: false,
 				},
 			],
 		},
 	]
+	let quickSendList = getDefaultQuickSendList()
 	let worker = null
 	//工具配置
 	let toolOptions = {
@@ -147,12 +149,16 @@
 	if (sendList) {
 		quickSendList = JSON.parse(sendList)
 	}
-	quickSendList.forEach((item, index) => {
-		let option = document.createElement('option')
-		option.innerText = item.name
-		option.value = index
-		quickSend.appendChild(option)
-	})
+	function renderQuickGroups() {
+		quickSend.innerHTML = ''
+		quickSendList.forEach((item, index) => {
+			let option = document.createElement('option')
+			option.innerText = item.name
+			option.value = index
+			quickSend.appendChild(option)
+		})
+	}
+	renderQuickGroups()
 
 	//快捷发送列表被单击
 	document.getElementById('serial-quick-send-content').addEventListener('click', (e) => {
@@ -228,7 +234,7 @@
 	//添加快捷发送
 	document.getElementById('serial-quick-send-add').addEventListener('click', (e) => {
 		const item = {
-			name: '发送',
+			name: t('send'),
 			content: '',
 			hex: false,
 		}
@@ -238,8 +244,8 @@
 	})
 	function getQuickItemHtml(item) {
 		return `<div class="d-flex p-1 border-bottom quick-item">
-			<button type="button" title="移除该项" class="btn btn-sm btn-outline-secondary me-1 quick-remove"><i class="bi bi-x"></i></button>
-			<input class="form-control form-control-sm me-1" placeholder="要发送的内容,双击改名" value="${item.content}">
+			<button type="button" title="${t('removeItem')}" data-i18n-title="removeItem" class="btn btn-sm btn-outline-secondary me-1 quick-remove"><i class="bi bi-x"></i></button>
+			<input class="form-control form-control-sm me-1" placeholder="${t('quickContentPlaceholder')}" data-i18n-placeholder="quickContentPlaceholder" value="${item.content}">
 			<button class="flex-shrink-0 me-1 align-self-center btn btn-secondary btn-sm  quick-send" title="${item.name}">${item.name}</button>
 			<input class="form-check-input flex-shrink-0 align-self-center" type="checkbox" ${item.hex ? 'checked' : ''}>
 		</div>`
@@ -271,7 +277,7 @@
 			return
 		}
 		//弹窗询问是否删除
-		if (!confirm('是否删除该分组?')) {
+		if (!confirm(t('confirmRemoveGroup'))) {
 			return
 		}
 		quickSendList.splice(quickSend.value, 1)
@@ -305,14 +311,14 @@
 				})
 				saveQuickList()
 			} catch (e) {
-				showMsg('导入失败:' + e.message)
+				showMsg(t('importFailed') + e.message)
 			}
 		}
 		reader.readAsText(file)
 	})
 	//重置参数
 	document.getElementById('serial-reset').addEventListener('click', (e) => {
-		if (!confirm('是否重置参数?')) {
+		if (!confirm(t('confirmReset'))) {
 			return
 		}
 		localStorage.removeItem('serialOptions')
@@ -357,7 +363,7 @@
 				setParam('code', obj.code)
 				location.reload()
 			} catch (e) {
-				showMsg('导入失败:' + e.message)
+				showMsg(t('importFailed') + e.message)
 			}
 		}
 		reader.readAsText(file)
@@ -365,9 +371,22 @@
 	const serialCodeContent = document.getElementById('serial-code-content')
 	const serialCodeSelect = document.getElementById('serial-code-select')
 	const code = localStorage.getItem('code')
-	if (code) {
-		serialCodeContent.value = code
+	//默认脚本,注释跟随语言
+	function getDefaultCode(language) {
+		return `addEventListener('message', function ({data}) {
+    if(data.type=='uart_receive')
+    {
+        postMessage({type:'log',data:'${t('codeLength', language)}'+data.data.length});
+        //${t('codeReply', language)}
+        postMessage({type:'uart_send',data:data.data});
+    }
+})
+setInterval(function(){
+    //${t('codeTimer', language)}
+    postMessage({type:'uart_send_txt',data:'hello world'});
+},1000);`
 	}
+	serialCodeContent.value = code || getDefaultCode()
 	//代码编辑器
 	var editor = CodeMirror.fromTextArea(serialCodeContent, {
 		lineNumbers: true, // 显示行数
@@ -395,7 +414,7 @@
 		if (worker) {
 			worker.terminate()
 			worker = null
-			code_editor_run.innerHTML = '<i class="bi bi-play"></i>运行'
+			code_editor_run.innerHTML = '<i class="bi bi-play"></i> <span data-i18n="run">' + t('run') + '</span>'
 			editor.setOption('readOnly', false)
 			editor.getWrapperElement().classList.remove('CodeMirror-readonly')
 			return
@@ -403,7 +422,7 @@
 		editor.setOption('readOnly', 'nocursor')
 		editor.getWrapperElement().classList.add('CodeMirror-readonly')
 		localStorage.setItem('code', editor.getValue())
-		code_editor_run.innerHTML = '<i class="bi bi-stop"></i>停止'
+		code_editor_run.innerHTML = '<i class="bi bi-stop"></i> <span data-i18n="stop">' + t('stop') + '</span>'
 		var blob = new Blob([editor.getValue()], { type: 'text/javascript' })
 		worker = new Worker(window.URL.createObjectURL(blob))
 		worker.onmessage = function (e) {
@@ -435,7 +454,7 @@
 	}
 	document.getElementById('serial-timer-out').value = toolOptions.timeOut
 	document.getElementById('serial-log-type').value = toolOptions.logType
-	document.getElementById('serial-auto-scroll').innerText = toolOptions.autoScroll ? '自动滚动' : '暂停滚动'
+	setText(document.getElementById('serial-auto-scroll'), toolOptions.autoScroll ? 'autoScroll' : 'scrollPaused')
 	document.getElementById('serial-add-crlf').checked = toolOptions.addCRLF
 	document.getElementById('serial-hex-send').checked = toolOptions.hexSend
 	document.getElementById('serial-loop-send').checked = toolOptions.loopSend
@@ -458,8 +477,8 @@
 		}
 	})
 	document.getElementById('serial-auto-scroll').addEventListener('click', function (e) {
-		let autoScroll = this.innerText != '自动滚动'
-		this.innerText = autoScroll ? '自动滚动' : '暂停滚动'
+		let autoScroll = !toolOptions.autoScroll
+		setText(this, autoScroll ? 'autoScroll' : 'scrollPaused')
 		changeOption('autoScroll', autoScroll)
 	})
 	document.getElementById('serial-send-content').addEventListener('change', function (e) {
@@ -492,6 +511,19 @@
 				openSerial()
 			}, 50)
 		})
+	})
+
+	//切换语言时更新未被用户修改过的默认内容
+	document.addEventListener('langchange', () => {
+		if (!localStorage.getItem('quickSendList')) {
+			quickSendList = getDefaultQuickSendList()
+			renderQuickGroups()
+			quickSend.value = toolOptions.quickSendIndex
+			quickSend.dispatchEvent(new Event('change'))
+		}
+		if (!worker && i18n.languages.some((language) => editor.getValue() === getDefaultCode(language))) {
+			editor.setValue(getDefaultCode())
+		}
 	})
 
 	//重制发送循环时钟
@@ -540,7 +572,7 @@
 				serialStatuChange(true)
 			})
 		} catch (e) {
-			console.error('获取串口权限出错' + e.toString())
+			console.error(t('portPermissionError') + e.toString())
 		}
 	})
 
@@ -549,7 +581,7 @@
 		if (serialOpen) {
 			serialOpen = false
 			reader?.cancel()
-			serialToggle.innerHTML = '打开串口'
+			setText(serialToggle, 'openPort')
 		}
 	}
 
@@ -567,21 +599,21 @@
 		serialPort
 			.open(SerialOptions)
 			.then(() => {
-				serialToggle.innerHTML = '关闭串口'
+				setText(serialToggle, 'closePort')
 				serialOpen = true
 				serialClose = false
 				localStorage.setItem('serialOptions', JSON.stringify(SerialOptions))
 				readData()
 			})
 			.catch((e) => {
-				showMsg('打开串口失败:' + e.toString())
+				showMsg(t('openFailed') + e.toString())
 			})
 	}
 
 	//打开或关闭串口
 	serialToggle.addEventListener('click', async () => {
 		if (!serialPort) {
-			showMsg('请先选择串口')
+			showMsg(t('selectPortFirst'))
 			return
 		}
 
@@ -624,9 +656,9 @@
 	function serialStatuChange(statu) {
 		let tip
 		if (statu) {
-			tip = '<div class="alert alert-success" role="alert">设备已连接</div>'
+			tip = '<div class="alert alert-success" role="alert" data-i18n="connected">' + t('connected') + '</div>'
 		} else {
-			tip = '<div class="alert alert-danger" role="alert">设备已断开</div>'
+			tip = '<div class="alert alert-danger" role="alert" data-i18n="disconnected">' + t('disconnected') + '</div>'
 		}
 		document.getElementById('serial-status').innerHTML = tip
 	}
@@ -634,7 +666,7 @@
 	async function send() {
 		let content = document.getElementById('serial-send-content').value
 		if (!content) {
-			addLogErr('发送内容为空')
+			addLogErr(t('emptyContent'))
 			return
 		}
 		if (toolOptions.hexSend) {
@@ -654,7 +686,7 @@
 			}
 			await writeData(Uint8Array.from(data))
 		} else {
-			addLogErr('HEX格式错误:' + hex)
+			addLogErr(t('hexError') + hex)
 		}
 	}
 
@@ -667,7 +699,7 @@
 	//写串口数据
 	async function writeData(data) {
 		if (!serialPort || !serialPort.writable) {
-			addLogErr('请先打开串口再发送数据')
+			addLogErr(t('openPortFirst'))
 			return
 		}
 		const writer = serialPort.writable.getWriter()
@@ -783,7 +815,7 @@
 	//系统日志
 	function addLogErr(msg) {
 		let time = toolOptions.showTime ? formatDate(new Date()) + '&nbsp;' : ''
-		const template = '<div><span class="text-danger">' + time + ' 系统消息</span><br>' + msg + '</div>'
+		const template = '<div><span class="text-danger">' + time + ' ' + t('systemMessage') + '</span><br>' + msg + '</div>'
 		let tempNode = document.createElement('div')
 		tempNode.innerHTML = template
 		serialLogs.append(tempNode)
@@ -804,7 +836,7 @@
 		textarea.setSelectionRange(0, textarea.value.length)
 		document.execCommand('copy')
 		document.body.removeChild(textarea)
-		showMsg('已复制到剪贴板')
+		showMsg(t('copied'))
 	}
 
 	//保存文本
